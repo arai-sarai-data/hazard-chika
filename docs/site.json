@@ -13,7 +13,10 @@
  ],
  "langs": [
   "ja",
-  "en"
+  "en",
+  "zh",
+  "ko",
+  "es"
  ],
  "search": {
   "placeholder": "市区町村名で検索",
@@ -36,5 +39,14 @@
   "zoom": 5,
   "note": "円の大きさ＝価格比（または想定浸水深）。地点を押すと詳細。",
   "note_en": "Circle size = price ratio (or flood depth)."
- }
+ },
+ "title_zh": "灾害风险与地价的落差",
+ "tagline_zh": "明明位于洪水或泥石流危险区，地价却与周边无异。将官方地价点与灾害区域叠加。",
+ "short_zh": "灾害风险与地价的落差",
+ "title_ko": "재해 위험과 땅값의 괴리",
+ "tagline_ko": "침수나 토사 재해 위험 지역인데도 땅값은 주변과 같다. 공시지가 지점과 위험 구역을 겹쳤습니다.",
+ "short_ko": "재해 위험과 땅값의 괴리",
+ "title_es": "Riesgo de inundación vs. precio del suelo",
+ "tagline_es": "Terrenos en zonas de inundación o deslizamientos con precios iguales a los de sus vecinos seguros.",
+ "short_es": "Riesgo de inundación vs. precio del suelo"
 }

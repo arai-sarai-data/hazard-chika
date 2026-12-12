@@ -1,0 +1,40 @@
+{
+ "repo": "arai-sarai-data/hazard-chika",
+ "title": "ハザードと地価のずれ",
+ "title_en": "Flood Risk vs. Land Prices",
+ "short": "ハザードと地価のずれ",
+ "short_en": "Flood Risk vs. Land Prices",
+ "tagline": "浸水や土砂災害のおそれがある場所なのに、地価は周りと変わらない。公示地価の地点とハザード区域を重ねました。",
+ "tagline_en": "Land in flood or landslide zones priced like its safe neighbors. Official land-price points overlaid on hazard zones.",
+ "color": "#1864ab",
+ "hashtags": [
+  "ハザードマップ",
+  "地価"
+ ],
+ "langs": [
+  "ja",
+  "en"
+ ],
+ "search": {
+  "placeholder": "市区町村名で検索",
+  "placeholder_en": "Search"
+ },
+ "about": {
+  "what": "国土数値情報の地価公示の地点ごとに、国土地理院の重ねるハザードマップ（洪水浸水想定区域・土砂災害警戒区域）を重ね、区域内の地点の価格を、同じ市区町村・同じ用途地域の区域外の地点と比べます。",
+  "method": "ずれ＝区域内の地点の価格 ÷ 同じ市区町村・同じ用途の区域外の地点の価格の中央値。1を超えるほど、リスクが価格に表れていないことを示します。",
+  "notes": [
+   "地価は駅からの距離など多くの要因で決まります。区域内でも価格が高いことが直ちに誤りではありません。",
+   "浸水想定は想定最大規模の降雨によるものです。"
+  ]
+ },
+ "contact": "arai-sarai-data@proton.me",
+ "map": {
+  "center": [
+   36.2,
+   138.2
+  ],
+  "zoom": 5,
+  "note": "円の大きさ＝価格比（または想定浸水深）。地点を押すと詳細。",
+  "note_en": "Circle size = price ratio (or flood depth)."
+ }
+}

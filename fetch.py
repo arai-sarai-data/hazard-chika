@@ -7,6 +7,7 @@ import json
 import math
 import re
 import statistics
+import time
 from collections import Counter, defaultdict
 
 from lib import oc
@@ -81,11 +82,31 @@ def pixel(layer, lat, lon):
     x, y, px, py = tile_xy(lat, lon, Z)
     key = (layer, x, y)
     if key not in _tiles:
-        try:
-            b = oc.get(TILE.format(layer=layer, z=Z, x=x, y=y), cache="t/%s/%d_%d.png" % (layer, x, y), retries=2)
-            _tiles[key] = Image.open(io.BytesIO(b)).convert("RGBA")
-        except Exception:
-            _tiles[key] = None       # タイルがない＝区域なし
+        _tiles[key] = None           # タイルがない＝区域なし
+        p = oc.RAW / "cache" / "t2" / layer / ("%d_%d.png" % (x, y))
+        if p.exists():
+            b = p.read_bytes()
+        else:
+            url = TILE.format(layer=layer, z=Z, x=x, y=y)
+            b = b""
+            for i in range(3):
+                oc._polite(url)
+                try:
+                    r = oc._session.get(url, timeout=60)
+                    if r.status_code == 200:
+                        b = r.content
+                    if r.status_code in (200, 404):
+                        break
+                except Exception:  # noqa
+                    pass
+                time.sleep(3 * (i + 1))
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b)          # 空ファイル＝タイルなし（次回は取りに行かない）
+        if b:
+            try:
+                _tiles[key] = Image.open(io.BytesIO(b)).convert("RGBA")
+            except Exception:  # noqa
+                pass
         if len(_tiles) > 4000:
             _tiles.clear()
             _tiles[key] = None

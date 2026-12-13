@@ -149,10 +149,9 @@ def run():
             groups[(p["city"], p["yoto"])].append(p)
     rows = []
     for (city, yoto), g in groups.items():
-        safe = [p["price"] for p in g if p["depth_m"] < 0.5 and not p["slide"]]
+        safe = [p for p in g if p["depth_m"] < 0.5 and not p["slide"]]
         if len(safe) < 3:
             continue
-        med = statistics.median(safe)
         for p in g:
             risk = []
             if p["depth_m"] >= 0.5:
@@ -161,7 +160,13 @@ def run():
                 risk.append("土砂災害警戒区域")
             if not risk:
                 continue
-            rows.append({"addr": p["addr"], "city": city, "yoto": yoto, "price": p["price"], "med": med, "ratio": p["price"] / med,
+            # 同じ市区町村・同じ用途地域の、近い区域外の地点（3km以内の近い順に最大5地点）と比べる
+            near = sorted((math.hypot((q["lat"] - p["lat"]) * 111, (q["lon"] - p["lon"]) * 91), q["price"]) for q in safe)
+            near = [pr for d, pr in near if d <= 3][:5]
+            if len(near) < 3:
+                continue
+            med = statistics.median(near)
+            rows.append({"addr": p["addr"].replace("\u3000", " "), "city": city, "yoto": yoto, "price": p["price"], "med": med, "ratio": p["price"] / med,
                          "risk": "・".join(risk), "depth_m": p["depth_m"], "lat": p["lat"], "lon": p["lon"]})
     oc.check(len(rows) > 500, "比較できた区域内の地点が少なすぎます(%d)" % len(rows))
     rows.sort(key=lambda r: -r["ratio"])
@@ -176,7 +181,7 @@ def run():
             {"key": "med", "label": "区域外の中央値（円/㎡）", "label_en": "Safe median", "type": "num"}, {"key": "yoto", "label": "用途地域", "label_en": "Zoning"}]
     meth = ("国土数値情報の地価公示（%s）の各地点について、国土地理院「重ねるハザードマップ」の洪水浸水想定区域（想定最大規模）と"
             "土砂災害警戒区域（土石流・急傾斜地の崩壊・地すべり）のタイル（ズーム%d）の色をその地点で読み取りました。"
-            "価格比＝区域内の地点の公示価格 ÷ 同じ市区町村・同じ用途地域で、浸水0.5m未満かつ土砂災害警戒区域外の地点（3地点以上）の中央値。"
+            "価格比＝区域内の地点の公示価格 ÷ 同じ市区町村・同じ用途地域で、3km以内にある浸水0.5m未満かつ土砂災害警戒区域外の地点（近い順に最大5地点、3地点以上）の価格の中央値。"
             "タイルの画素（約8m）単位の判定のため、区域の境界付近では誤ることがあります。" % (ver, Z))
     meth_en = ("Official land price points (MLIT) checked against GSI hazard tiles (max-scale flood depth, landslide warning zones). "
                "Ratio = price / median of non-hazard points with the same municipality and zoning.")
@@ -192,7 +197,10 @@ def run():
                       {"key": "n", "label": "区域内の地点", "label_en": "Points", "type": "num"}]}]
     geo = {"over": {"label": "区域内で価格比が1以上の地点", "points": [[r["lat"], r["lon"], r["ratio"], r["addr"], "%s\n価格比 %.2f\n%s円/㎡" % (r["risk"], r["ratio"], format(int(r["price"]), ","))] for r in rows if r["ratio"] >= 1]},
            "deep": {"label": "浸水3m以上の地点", "points": [[r["lat"], r["lon"], r["depth_m"], r["addr"], "%s\n価格比 %.2f" % (r["risk"], r["ratio"])] for r in deep]}}
+    share_eq = sum(1 for r in rows if r["ratio"] >= 0.95) / len(rows)
     meta = {"data_period": ver.replace("L01-", "20") + "年 地価公示",
+            "headline": "浸水や土砂災害のおそれがある区域内の地価公示地点のうち%.0f%%は、近くの区域外の地点とほぼ同じか、それ以上の値段がついています。" % (share_eq * 100),
+            "headline_en": "%.0f%% of official land-price points in flood or landslide zones are priced about the same as, or above, nearby safe points." % (share_eq * 100),
             "stats": [{"label": "浸水0.5m以上の区域内の地点", "label_en": "Points in flood zones (0.5m+)", "value": nf, "unit": "地点"},
                       {"label": "土砂災害警戒区域内の地点", "label_en": "Points in landslide zones", "value": ns, "unit": "地点"},
                       {"label": "区域内なのに周りより高い地点", "label_en": "Priced above safe neighbours", "value": sum(1 for r in rows if r["ratio"] >= 1), "unit": "地点"}],

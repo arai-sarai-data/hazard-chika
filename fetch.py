@@ -41,11 +41,14 @@ def load_points():
     def col_vals(k):
         return [f["properties"].get(k) for f in feats]
     price_k = addr_k = yoto_k = city_k = None
+    # 地価公示（L01, 第3.1版以降）の公示価格は L01_008。形が違う年に備えて、数値型の列からも探す
+    if "L01_008" in keys and all(isinstance(f["properties"].get("L01_008"), (int, float)) for f in feats[:200]):
+        price_k = "L01_008"
     for k in keys:
         v = col_vals(k)
         nums = [oc.num(x) for x in v]
         okn = [x for x in nums if x is not None]
-        if price_k is None and len(okn) > len(v) * 0.95 and len(set(okn)) > 1000 and \
+        if price_k is None and all(isinstance(x, (int, float)) for x in v[:200]) and len(okn) > len(v) * 0.95 and len(set(okn)) > 1000 and \
                 sum(1 for x in okn if 100 <= x <= 1e8) > len(okn) * 0.95:
             price_k = k
         sv = [str(x) for x in v]
